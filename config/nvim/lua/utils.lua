@@ -1,27 +1,33 @@
--- helper functions
-
 local M = {}
 
 -- Checks whether the current working directory is an npm project.
 M.is_npm_project = function()
   return vim.fn.filereadable('package.json') == 1
-    and vim.fn.isdirectory('node_modules')
+    and vim.fn.isdirectory('node_modules') == 1
     -- both eslint 8 and eslint 9
-    and (vim.fn.filereadable('.eslintrc.js') or vim.fn.filereadable('eslint.config.js'))
+    and (
+      vim.fn.filereadable('.eslintrc.js') == 1
+      or vim.fn.filereadable('.eslintrc.json') == 1
+      or vim.fn.filereadable('eslint.config.js') == 1
+      or vim.fn.filereadable('eslint.config.mjs') == 1
+      or vim.fn.filereadable('eslint.config.cjs') == 1
+    )
 end
 
 -- Checks whether the cwd is a lua project
 M.is_lua_project = function()
   -- enough for neovim's config files
-  return vim.fn.isdirectory('lua') and vim.fn.filereadable('init.lua') and vim.fn.filereadable('.luacheck')
+  return vim.fn.isdirectory('lua') == 1
+    and vim.fn.filereadable('init.lua') == 1
+    and vim.fn.filereadable('.luacheckrc') == 1
 end
 
 -- Check whether the cwd is a c project
 M.is_c_project = function()
-  return vim.fn.filereadable('.clang-tidy')
-    and vim.fn.filereadable('Makefile')
-    and vim.fn.isdirectory('include')
-    and vim.fn.isdirectory('src')
+  return vim.fn.filereadable('.clang-tidy') == 1
+    and vim.fn.filereadable('Makefile') == 1
+    and vim.fn.isdirectory('include') == 1
+    and vim.fn.isdirectory('src') == 1
 end
 
 -- Create a new quickfix list out of the output of an external command.
@@ -38,7 +44,9 @@ M.add_results_to_qflist = function(title, efm, results)
     title = title,
   })
 
-  vim.cmd('copen')
+  if #vim.fn.getqflist() > 0 then
+    vim.cmd('copen')
+  end
 end
 
 return M
